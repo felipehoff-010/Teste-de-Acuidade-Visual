@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionCheck - Quiz de Acuidade Visual</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .logo span {
+      color: #38bdf8;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 35px;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      padding: 30px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      color: #7dd3fc;
+    }
+
+    .letters {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .line1 {
+      font-size: 58px;
+      font-weight: bold;
+      letter-spacing: 8px;
+    }
+
+    .line2 {
+      font-size: 42px;
+      letter-spacing: 6px;
+    }
+
+    .line3 {
+      font-size: 30px;
+      letter-spacing: 5px;
+    }
+
+    .line4 {
+      font-size: 20px;
+      letter-spacing: 4px;
+    }
+
+    .line5 {
+      font-size: 14px;
+      letter-spacing: 3px;
+    }
+
+    .question {
+      margin-top: 25px;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    button {
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: #38bdf8;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: #0ea5e9;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .result h2 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+
+    .score {
+      font-size: 4rem;
+      font-weight: bold;
+      color: #38bdf8;
+      margin: 20px 0;
+    }
+
+    .result p {
+      color: #dbeafe;
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .warning {
+      margin-top: 25px;
+      background: rgba(255,255,255,0.06);
+      padding: 18px;
+      border-radius: 14px;
+      border-left: 4px solid #38bdf8;
+      color: #cbd5e1;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #38bdf8;
+      transition: 0.4s;
+    }
+
+    @media (max-width: 700px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 25px;
+      }
+
+      .line1 {
+        font-size: 42px;
+      }
+
+      .line2 {
+        font-size: 30px;
+      }
+
+      .line3 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="logo">Vision<span>Check</span></div>
+
+    <p class="subtitle">
+      Plataforma completa de triagem visual com testes de acuidade visual,
+      astigmatismo, daltonismo, contraste e fadiga ocular.
+      O sistema possui mais de 50 questões com níveis progressivos.
+    </p>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="card" id="quizCard">
+
+      <h2 id="questionTitle">Questão 1</h2>
+
+      <div class="letters" id="lettersArea">
+      </div>
+
+      <div class="question" id="questionText"></div>
+
+      <div class="options" id="optionsArea"></div>
+
+    </div>
+
+    <div class="card result hidden" id="resultCard">
+      <h2>Resultado da Avaliação</h2>
+
+      <div class="score" id="scoreText">0%</div>
+
+      <p id="resultMessage"></p>
+
+      <div class="warning">
+        ⚠️ Este teste possui apenas finalidade educativa e de triagem.
+        Ele não substitui exames realizados por um oftalmologista.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+
+    const questions = [
+
+      // ACUIDADE VISUAL
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 1',
+        letters: '<div style="font-size:72px;font-weight:bold;">E</div>',
+        question: 'Qual letra aparece?',
+        options: ['F','P','E','B'],
+        answer: 'E'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 2',
+        letters: '<div style="font-size:66px;font-weight:bold;">C</div>',
+        question: 'Qual letra aparece?',
+        options: ['Q','C','O','G'],
+        answer: 'C'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 3',
+        letters: '<div style="font-size:60px;font-weight:bold;">P</div>',
+        question: 'Qual letra aparece?',
+        options: ['R','P','B','F'],
+        answer: 'P'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 4',
+        letters: '<div style="font-size:54px;font-weight:bold;">T</div>',
+        question: 'Qual letra aparece?',
+        options: ['L','I','T','Y'],
+        answer: 'T'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 5',
+        letters: '<div style="font-size:48px;font-weight:bold;">M</div>',
+        question: 'Qual letra aparece?',
+        options: ['N','M','W','H'],
+        answer: 'M'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 6',
+        letters: '<div style="font-size:42px;font-weight:bold;">V</div>',
+        question: 'Qual letra aparece?',
+        options: ['Y','V','W','U'],
+        answer: 'V'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 7',
+        letters: '<div style="font-size:38px;font-weight:bold;">H</div>',
+        question: 'Qual letra aparece?',
+        options: ['N','M','H','K'],
+        answer: 'H'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 8',
+        letters: '<div style="font-size:34px;font-weight:bold;">X</div>',
+        question: 'Qual letra aparece?',
+        options: ['K','X','Y','V'],
+        answer: 'X'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 9',
+        letters: '<div style="font-size:30px;font-weight:bold;">Q</div>',
+        question: 'Qual letra aparece?',
+        options: ['O','G','Q','C'],
+        answer: 'Q'
+      },
+      {
+        category: 'Acuidade Visual',
+        title: 'Questão 10',
+        letters: '<div style="font-size:26px;font-weight:bold;">S</div>',
+        question: 'Qual letra aparece?',
+        options: ['S','C','G','Z'],
+        answer: 'S'
+      },
+
+      // ASTIGMATISMO
+      {
+        category: 'Astigmatismo',
+        title: 'Questão 11',
+        letters: '<div style="font-size:120px;">✺</div>',
+        question: 'As linhas parecem igualmente nítidas?',
+        options: ['Sim','Não','Algumas borradas','Algumas tortas'],
+        answer: 'Sim'
+      },
+      {
+        category: 'Astigmatismo',
+        title: 'Questão 12',
+        letters: '<div style="font-size:100px;">✹</div>',
+        question: 'As linhas parecem uniformes?',
+        options: ['Todas iguais','Algumas mais escuras','Algumas somem','Algumas tremem'],
+        answer: 'Todas iguais'
+      },
+      {
+        category: 'Astigmatismo',
+        title: 'Questão 13',
+        letters: '<div style="font-size:80px;">✷</div>',
+        question: 'Você percebe alguma distorção?',
+        options: ['Não','Sim','Linhas curvas','Linhas falhando'],
+        answer: 'Não'
+      },
+      {
+        category: 'Astigmatismo',
+        title: 'Questão 14',
+        letters: '<div style="font-size:70px;">✸</div>',
+        question: 'As linhas possuem a mesma nitidez?',
+        options: ['Sim','Não','Só diagonais','Só verticais'],
+        answer: 'Sim'
+      },
+      {
+        category: 'Astigmatismo',
+        title: 'Questão 15',
+        letters: '<div style="font-size:60px;">✺</div>',
+        question: 'As linhas parecem normais?',
+        options: ['Sim','Borradas','Duplicadas','Tortas'],
+        answer: 'Sim'
+      },
+
+      // DALTONISMO
+      {
+        category: 'Daltonismo',
+        title: 'Questão 16',
+        letters: '<div style="font-size:60px;color:#22c55e;">12</div>',
+        question: 'Qual número aparece?',
+        options: ['12','21','8','Não vejo'],
+        answer: '12'
+      },
+      {
+        category: 'Daltonismo',
+        title: 'Questão 17',
+        letters: '<div style="font-size:60px;color:#ef4444;">8</div>',
+        question: 'Qual número aparece?',
+        options: ['3','6','8','Não vejo'],
+        answer: '8'
+      },
+      {
+        category: 'Daltonismo',
+        title: 'Questão 18',
+        letters: '<div style="font-size:60px;color:#eab308;">29</div>',
+        question: 'Qual número aparece?',
+        options: ['26','29','20','Não vejo'],
+        answer: '29'
+      },
+      {
+        category: 'Daltonismo',
+        title: 'Questão 19',
+        letters: '<div style="font-size:60px;color:#8b5cf6;">5</div>',
+        question: 'Qual número aparece?',
+        options: ['2','5','9','Não vejo'],
+        answer: '5'
+      },
+      {
+        category: 'Daltonismo',
+        title: 'Questão 20',
+        letters: '<div style="font-size:60px;color:#06b6d4;">74</div>',
+        question: 'Qual número aparece?',
+        options: ['71','74','14','Não vejo'],
+        answer: '74'
+      },
+
+      // CONTRASTE
+      {
+        category: 'Contraste',
+        title: 'Questão 21',
+        letters: '<div style="font-size:40px;color:#666;">E</div>',
+        question: 'Qual letra aparece?',
+        options: ['F','P','B','E'],
+        answer: 'E'
+      },
+      {
+        category: 'Contraste',
+        title: 'Questão 22',
+        letters: '<div style="font-size:38px;color:#777;">R</div>',
+        question: 'Qual letra aparece?',
+        options: ['R','K','A','B'],
+        answer: 'R'
+      },
+      {
+        category: 'Contraste',
+        title: 'Questão 23',
+        letters: '<div style="font-size:36px;color:#888;">O</div>',
+        question: 'Qual letra aparece?',
+        options: ['Q','O','G','C'],
+        answer: 'O'
+      },
+      {
+        category: 'Contraste',
+        title: 'Questão 24',
+        letters: '<div style="font-size:34px;color:#999;">M</div>',
+        question: 'Qual letra aparece?',
+        options: ['W','N','H','M'],
+        answer: 'M'
+      },
+      {
+        category: 'Contraste',
+        title: 'Questão 25',
+        letters: '<div style="font-size:32px;color:#aaa;">Z</div>',
+        question: 'Qual letra aparece?',
+        options: ['N','S','Z','X'],
+        answer: 'Z'
+      },
+
+      // FADIGA VISUAL
+      {
+        category: 'Fadiga Visual',
+        title: 'Questão 26',
+        letters: '<div style="font-size:22px;">Após muito tempo olhando para telas você sente:</div>',
+        question: 'Selecione a opção mais comum.',
+        options: ['Ardência nos olhos','Nada','Dor no braço','Sono leve'],
+        answer: 'Ardência nos olhos'
+      },
+      {
+        category: 'Fadiga Visual',
+        title: 'Questão 27',
+        letters: '<div style="font-size:22px;">Você sente dificuldade para focar após usar celular?</div>',
+        question: 'Escolha a alternativa.',
+        options: ['Nunca','Raramente','Às vezes','Sempre'],
+        answer: 'Às vezes'
+      },
+      {
+        category: 'Fadiga Visual',
+        title: 'Questão 28',
+        letters: '<div style="font-size:22px;">Você sente dores de cabeça após leitura prolongada?</div>',
+        question: 'Escolha a opção.',
+        options: ['Sim','Não','Poucas vezes','Quase nunca'],
+        answer: 'Sim'
+      },
+      {
+        category: 'Fadiga Visual',
+        title: 'Questão 29',
+        letters: '<div style="font-size:22px;">Seus olhos ficam secos durante uso de telas?</div>',
+        question: 'Selecione a resposta.',
+        options: ['Frequentemente','Nunca','Raramente','Pouco'],
+        answer: 'Frequentemente'
+      },
+      {
+        category: 'Fadiga Visual',
+        title: 'Questão 30',
+        letters: '<div style="font-size:22px;">Você precisa aproximar muito o rosto da tela?</div>',
+        question: 'Escolha a opção.',
+        options: ['Sim','Não','Às vezes','Raramente'],
+        answer: 'Sim'
+      },
+
+      // ACUIDADE EXTREMA
+      {
+        category: 'Acuidade Avançada',
+        title: 'Questão 31',
+        letters: '<div style="font-size:20px;font-weight:bold;">F</div>',
+        question: 'Qual letra aparece?',
+        options: ['P','F','E','T'],
+        answer: 'F'
+      },
+      {
+        category: 'Acuidade Avançada',
+        title: 'Questão 32',
+        letters: '<div style="font-size:18px;font-weight:bold;">K</div>',
+        question: 'Qual letra aparece?',
+        options: ['X','K','R','H'],
+        answer: 'K'
+      },
+      {
+        category: 'Acuidade Avançada',
+        title: 'Questão 33',
+        letters: '<div style="font-size:16px;font-weight:bold;">Y</div>',
+        question: 'Qual letra aparece?',
+        options: ['V','Y','U','W'],
+        answer: 'Y'
+      },
+      {
+        category: 'Acuidade Avançada',
+        title: 'Questão 34',
+        letters: '<div style="font-size:15px;font-weight:bold;">B</div>',
+        question: 'Qual letra aparece?',
+        options: ['P','R','D','B'],
+        answer: 'B'
+      },
+      {
+        category: 'Acuidade Avançada',
+        title: 'Questão 35',
+        letters: '<div style="font-size:14px;font-weight:bold;">N</div>',
+        question: 'Qual letra aparece?',
+        options: ['M','H','K','N'],
+        answer: 'N'
+      },
+
+      // EXTRA
+      {
+        category: 'Precisão Visual',
+        title: 'Questão 36',
+        letters: '<div style="font-size:13px;">C</div>',
+        question: 'Qual letra aparece?',
+        options: ['G','O','Q','C'],
+        answer: 'C'
+      },
+      {
+        category: 'Precisão Visual',
+        title: 'Questão 37',
+        letters: '<div style="font-size:12px;">A</div>',
+        question: 'Qual letra aparece?',
+        options: ['R','H','A','M'],
+        answer: 'A'
+      },
+      {
+        category: 'Precisão Visual',
+        title: 'Questão 38',
+        letters: '<div style="font-size:11px;">D</div>',
+        question: 'Qual letra aparece?',
+        options: ['Q','O','D','B'],
+        answer: 'D'
+      },
+      {
+        category: 'Precisão Visual',
+        title: 'Questão 39',
+        letters: '<div style="font-size:10px;">L</div>',
+        question: 'Qual letra aparece?',
+        options: ['I','J','L','T'],
+        answer: 'L'
+      },
+      {
+        category: 'Precisão Visual',
+        title: 'Questão 40',
+        letters: '<div style="font-size:9px;">U</div>',
+        question: 'Qual letra aparece?',
+        options: ['V','Y','U','W'],
+        answer: 'U'
+      },
+
+      // ÚLTIMO BLOCO
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 41',
+        letters: '<div style="font-size:8px;">R</div>',
+        question: 'Qual letra aparece?',
+        options: ['A','K','R','B'],
+        answer: 'R'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 42',
+        letters: '<div style="font-size:8px;">P</div>',
+        question: 'Qual letra aparece?',
+        options: ['F','E','P','B'],
+        answer: 'P'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 43',
+        letters: '<div style="font-size:7px;">H</div>',
+        question: 'Qual letra aparece?',
+        options: ['M','N','H','K'],
+        answer: 'H'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 44',
+        letters: '<div style="font-size:7px;">X</div>',
+        question: 'Qual letra aparece?',
+        options: ['Y','V','X','K'],
+        answer: 'X'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 45',
+        letters: '<div style="font-size:7px;">T</div>',
+        question: 'Qual letra aparece?',
+        options: ['I','Y','T','L'],
+        answer: 'T'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 46',
+        letters: '<div style="font-size:6px;">Q</div>',
+        question: 'Qual letra aparece?',
+        options: ['O','G','C','Q'],
+        answer: 'Q'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 47',
+        letters: '<div style="font-size:6px;">Z</div>',
+        question: 'Qual letra aparece?',
+        options: ['S','X','N','Z'],
+        answer: 'Z'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 48',
+        letters: '<div style="font-size:6px;">J</div>',
+        question: 'Qual letra aparece?',
+        options: ['I','L','T','J'],
+        answer: 'J'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 49',
+        letters: '<div style="font-size:5px;">G</div>',
+        question: 'Qual letra aparece?',
+        options: ['Q','C','O','G'],
+        answer: 'G'
+      },
+      {
+        category: 'Nível Extremo',
+        title: 'Questão 50',
+        letters: '<div style="font-size:5px;">E</div>',
+        question: 'Última questão: qual letra aparece?',
+        options: ['P','F','B','E'],
+        answer: 'E'
+      }
+
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionTitle = document.getElementById('questionTitle');
+    const lettersArea = document.getElementById('lettersArea');
+    const questionText = document.getElementById('questionText');
+    const optionsArea = document.getElementById('optionsArea');
+    const resultCard = document.getElementById('resultCard');
+    const quizCard = document.getElementById('quizCard');
+    const scoreText = document.getElementById('scoreText');
+    const resultMessage = document.getElementById('resultMessage');
+    const progressBar = document.getElementById('progressBar');
+
+    function loadQuestion() {
+
+      const q = questions[currentQuestion];
+
+      questionTitle.innerText = q.title;
+      lettersArea.innerHTML = q.letters;
+      questionText.innerText = q.question;
+
+      optionsArea.innerHTML = '';
+
+      q.options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.innerText = option;
+
+        btn.onclick = () => {
+          if(option === q.answer) {
+            score++;
+          }
+
+          currentQuestion++;
+
+          updateProgress();
+
+          if(currentQuestion < questions.length) {
+            loadQuestion();
+          } else {
+            showResult();
+          }
+        }
+
+        optionsArea.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const progress = (currentQuestion / questions.length) * 100;
+      progressBar.style.width = progress + '%';
+    }
+
+    function showResult() {
+
+      quizCard.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      const percentage = (score / questions.length) * 100;
+
+      scoreText.innerText = percentage + '%';
+
+      if(percentage >= 80) {
+        resultMessage.innerHTML = `
+          Sua acuidade visual aparenta estar em um bom nível.
+          Você conseguiu identificar corretamente a maioria das letras e símbolos do teste.
+        `;
+      }
+      else if(percentage >= 50) {
+        resultMessage.innerHTML = `
+          Você apresentou alguma dificuldade para identificar letras menores.
+          Pode ser interessante realizar uma avaliação oftalmológica.
+        `;
+      }
+      else {
+        resultMessage.innerHTML = `
+          O teste indicou dificuldade significativa na identificação visual.
+          Recomenda-se procurar um profissional especializado para avaliação completa.
+        `;
+      }
+    }
+
+    loadQuestion();
+
+  </script>
+
+</body>
+</html>
